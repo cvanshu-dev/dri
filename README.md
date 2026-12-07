@@ -10,7 +10,7 @@ Dry-cleaning and laundry service starter built with Next.js App Router, TypeScri
    npm install
    ```
 3. Create a PostgreSQL database (Neon or local PostgreSQL both work).
-4. Copy `.env.example` to `.env` and set `DATABASE_URL`.
+4. Copy `.env.example` to `.env`, set `DATABASE_URL`, and set `ADMIN_API_SECRET` to a unique random secret of at least 32 characters. Do not commit `.env` or share this secret.
 5. Apply the schema and generate Prisma Client:
    ```bash
    npx prisma migrate dev --name init
@@ -35,6 +35,6 @@ Open http://localhost:3000.
 
 ## Not implemented yet
 
-Authentication and authorization, protected staff dashboard, staff/order status workflows, customer order tracking, payments, notifications, production rate limiting, and deployment configuration. Do not expose order-management endpoints until authentication and role checks are in place.
+Payments, notifications, production rate limiting, deployment configuration, staff accounts/roles, and audit logs. The current admin access is a single shared secret; use a strong unique secret and replace it with individual staff accounts before scaling.
 
 Displayed service prices are illustrative and must be replaced with approved business pricing before launch.
