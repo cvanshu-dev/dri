@@ -45,7 +45,7 @@ export default function Home() {
       <header className="mx-auto flex max-w-7xl items-center justify-between px-5 py-5 md:px-10">
         <a href="#" className="flex items-center gap-2 text-2xl font-black tracking-[-.08em]"><span className="grid h-9 w-9 place-items-center rounded-full bg-[#b8ead5] text-lg">d.</span>dri</a>
         <nav className="hidden items-center gap-8 text-sm font-medium text-[#49615a] md:flex">
-          <a href="#services" className="hover:text-[#163c32]">Services</a><a href="#how" className="hover:text-[#163c32]">How it works</a><a href="#care" className="hover:text-[#163c32]">Our care</a>
+          <a href="#services" className="hover:text-[#163c32]">Services</a><a href="#how" className="hover:text-[#163c32]">How it works</a><a href="#care" className="hover:text-[#163c32]">Our care</a><a href="/track" className="hover:text-[#163c32]">Track order</a>
         </nav>
         <a href="#pickup" className="hidden rounded-full bg-[#163c32] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#245849] md:inline-flex">Book a pickup <ArrowRight className="ml-2 h-4 w-4" /></a>
         <button aria-label="Toggle navigation" onClick={() => setMenuOpen(!menuOpen)} className="rounded-full border border-[#dce5df] p-2 md:hidden">{menuOpen ? <X size={20}/> : <Menu size={20}/>}</button>
