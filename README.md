@@ -29,6 +29,8 @@ Open http://localhost:3000.
 - Pickup request form connected to `POST /api/pickups`.
 - Server-side validation and PostgreSQL persistence for pickup requests.
 - Order reference returned after a successful request.
+- Customer order tracking page at `/track`, matched by order reference and booking phone.
+- Tracking API returns the order's current lifecycle status.
 - Initial order lifecycle enum in Prisma: requested, confirmed, picked up, processing, ready, out for delivery, delivered, cancelled.
 
 ## Not implemented yet
