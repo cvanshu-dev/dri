@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  REQUESTED
+  CONFIRMED
+  PICKED_UP
+  PROCESSING
+  READY
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+model PickupRequest {
+  id          String      @id @default(cuid())
+  orderNumber String      @unique
+  customerName String
+  phone       String
+  area        String
+  service     String
+  notes       String?
+  status      OrderStatus @default(REQUESTED)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@index([phone])
+  @@index([status, createdAt])
+}
