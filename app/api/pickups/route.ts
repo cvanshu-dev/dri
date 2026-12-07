@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -11,7 +12,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Please submit valid form data." }, { status: 400 });
   }
 
-  if (!body || typeof body !== "object") {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
     return NextResponse.json({ error: "Please submit valid form data." }, { status: 400 });
   }
 
@@ -25,7 +26,7 @@ export async function POST(request: Request) {
   if (name.length < 2 || name.length > 100) {
     return NextResponse.json({ error: "Enter a name between 2 and 100 characters." }, { status: 400 });
   }
-  if (!/^[+0-9()\s-]{8,20}$/.test(phone)) {
+  if (!/^[+0-9()\\s-]{8,20}$/.test(phone)) {
     return NextResponse.json({ error: "Enter a valid phone number." }, { status: 400 });
   }
   if (area.length < 2 || area.length > 160) {
@@ -41,7 +42,7 @@ export async function POST(request: Request) {
   try {
     const pickup = await prisma.pickupRequest.create({
       data: {
-        orderNumber: `DRI-${Date.now().toString(36).toUpperCase()}`,
+        orderNumber: `DRI-${randomBytes(6).toString("hex").toUpperCase()}`,
         customerName: name,
         phone,
         area,
