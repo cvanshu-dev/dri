@@ -7,7 +7,8 @@ const statuses = ["REQUESTED", "CONFIRMED", "PICKED_UP", "PROCESSING", "READY", 
 const statusLabels: Record<string, string> = { REQUESTED: "Requested", CONFIRMED: "Confirmed", PICKED_UP: "Picked up", PROCESSING: "Processing", READY: "Ready", OUT_FOR_DELIVERY: "Out for delivery", DELIVERED: "Delivered", CANCELLED: "Cancelled" };
 
 export default function AdminPage() {
-  const [secret, setSecret] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [authenticated, setAuthenticated] = useState(false);
   const [orders, setOrders] = useState<Pickup[]>([]);
   const [error, setError] = useState("");
@@ -34,10 +35,10 @@ export default function AdminPage() {
   async function login(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setLoading(true); setError("");
     try {
-      const response = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ secret }) });
+      const response = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password }) });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "Login failed.");
-      setSecret(""); await loadOrders();
+      setPassword(""); await loadOrders();
     } catch (err) { setError(err instanceof Error ? err.message : "Login failed."); }
     finally { setLoading(false); }
   }
@@ -59,7 +60,7 @@ export default function AdminPage() {
 
   const visible = filter === "ALL" ? orders : orders.filter(order => order.status === filter);
 
-  if (!authenticated) return <main className="min-h-screen bg-[#f7f8f4] px-5 py-16 text-[#163c32]"><div className="mx-auto max-w-md"><a href="/" className="text-sm font-semibold">← Dri home</a><h1 className="mt-10 text-3xl font-semibold">Staff sign in</h1><p className="mt-3 text-sm leading-6 text-[#6d7b74]">Enter the admin secret configured by the site owner.</p><form onSubmit={login} className="mt-7 rounded-3xl border border-[#e2e9e2] bg-white p-6"><label className="text-xs font-semibold">Admin secret<input type="password" autoComplete="current-password" required value={secret} onChange={event => setSecret(event.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5dd] px-4 py-3 text-sm outline-none focus:border-[#6d9d80]"/></label>{error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}<button disabled={loading} className="mt-5 w-full rounded-full bg-[#163c32] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">{loading ? "Signing in…" : "Sign in"}</button></form></div></main>;
+  if (!authenticated) return <main className="min-h-screen bg-[#f7f8f4] px-5 py-16 text-[#163c32]"><div className="mx-auto max-w-md"><a href="/" className="text-sm font-semibold">← Dri home</a><h1 className="mt-10 text-3xl font-semibold">Staff sign in</h1><p className="mt-3 text-sm leading-6 text-[#6d7b74]">Sign in with your administrator email and password.</p><form onSubmit={login} className="mt-7 rounded-3xl border border-[#e2e9e2] bg-white p-6"><label className="text-xs font-semibold">Email address<input type="email" autoComplete="username" required value={email} onChange={event => setEmail(event.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5dd] px-4 py-3 text-sm outline-none focus:border-[#6d9d80]"/></label><label className="mt-4 block text-xs font-semibold">Password<input type="password" autoComplete="current-password" required value={password} onChange={event => setPassword(event.target.value)} className="mt-2 w-full rounded-xl border border-[#dce5dd] px-4 py-3 text-sm outline-none focus:border-[#6d9d80]"/></label>{error && <p role="alert" className="mt-4 text-sm text-red-700">{error}</p>}<button disabled={loading} className="mt-5 w-full rounded-full bg-[#163c32] px-5 py-3 text-sm font-semibold text-white disabled:opacity-60">{loading ? "Signing in…" : "Sign in"}</button></form></div></main>;
 
   return <main className="min-h-screen bg-[#f7f8f4] px-4 py-8 text-[#163c32] md:px-8"><div className="mx-auto max-w-7xl"><header className="flex flex-wrap items-center justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.16em] text-[#719783]">Dri operations</p><h1 className="mt-2 text-3xl font-semibold tracking-[-.04em]">Pickup orders</h1><p className="mt-1 text-sm text-[#718078]">{orders.length} recent orders</p></div><div className="flex gap-2"><button onClick={() => void loadOrders()} className="rounded-full border border-[#dce5dd] bg-white px-4 py-2 text-sm font-semibold">Refresh</button><button onClick={() => void logout()} className="rounded-full bg-[#163c32] px-4 py-2 text-sm font-semibold text-white">Sign out</button></div></header>
     {error && <p role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
