@@ -15,6 +15,24 @@ export async function POST(request: Request) {
   const area = typeof data.area === "string" ? data.area.trim() : "";
   const service = typeof data.service === "string" ? data.service : "";
   const notes = typeof data.notes === "string" ? data.notes.trim() : "";
+  const items = Array.isArray(data.items) ? data.items : [];
+  const source = data.source === "WALK_IN" ? "WALK_IN" : "ONLINE";
+  const paymentMethod = typeof data.paymentMethod === "string" && ["CASH", "UPI", "CARD", "BANK_TRANSFER"].includes(data.paymentMethod) ? data.paymentMethod : null;
+  const paidAmount = Number(data.paidAmount ?? 0);
+  if (!Number.isFinite(paidAmount) || paidAmount < 0) return NextResponse.json({ error: "Enter a valid paid amount." }, { status: 400 });
+  if (items.length > 100) return NextResponse.json({ error: "An order can contain at most 100 line items." }, { status: 400 });
+  const cleanItems = items.map((item: unknown) => {
+    if (!item || typeof item !== "object") return null;
+    const row = item as Record<string, unknown>;
+    const description = typeof row.description === "string" ? row.description.trim() : "";
+    const quantity = Number(row.quantity);
+    const unitPrice = Number(row.unitPrice);
+    if (!description || description.length > 120 || !Number.isInteger(quantity) || quantity < 1 || quantity > 1000 || !Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 1000000) return null;
+    return { description, quantity, unitPrice };
+  });
+  if (cleanItems.some(item => item === null)) return NextResponse.json({ error: "Check item descriptions, quantities, and prices." }, { status: 400 });
+  const totalAmount = cleanItems.reduce((sum, item) => sum + item!.quantity * item!.unitPrice, 0);
+  if (paidAmount > totalAmount) return NextResponse.json({ error: "Paid amount cannot exceed the order total." }, { status: 400 });
   if (customerName.length < 2 || customerName.length > 100) return NextResponse.json({ error: "Enter a customer name (2–100 characters)." }, { status: 400 });
   if (!/^[+0-9()\s-]{8,20}$/.test(phone)) return NextResponse.json({ error: "Enter a valid phone number." }, { status: 400 });
   if (area.length < 2 || area.length > 160) return NextResponse.json({ error: "Enter the customer's area." }, { status: 400 });
@@ -22,8 +40,8 @@ export async function POST(request: Request) {
   if (notes.length > 1000) return NextResponse.json({ error: "Notes must be 1,000 characters or fewer." }, { status: 400 });
   try {
     const pickup = await prisma.pickupRequest.create({
-      data: { orderNumber: `DRI-${(await import("node:crypto")).randomBytes(6).toString("hex").toUpperCase()}`, customerName, phone, area, service, notes: notes || null },
-      select: { id: true, orderNumber: true, customerName: true, phone: true, area: true, service: true, notes: true, status: true, createdAt: true },
+      data: { orderNumber: `DRI-${(await import("node:crypto")).randomBytes(6).toString("hex").toUpperCase()}`, customerName, phone, area, service, notes: notes || null, source, totalAmount, paidAmount, paymentMethod, items: { create: cleanItems.map(item => ({ description: item!.description, quantity: item!.quantity, unitPrice: item!.unitPrice })) } },
+      select: { id: true, orderNumber: true, customerName: true, phone: true, area: true, service: true, notes: true, status: true, createdAt: true, source: true, totalAmount: true, paidAmount: true, paymentMethod: true, items: true },
     });
     return NextResponse.json({ pickup }, { status: 201 });
   } catch (error) {
