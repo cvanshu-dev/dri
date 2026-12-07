@@ -7,6 +7,11 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum OrderSource {
+  ONLINE
+  WALK_IN
+}
+
 enum OrderStatus {
   REQUESTED
   CONFIRMED
@@ -26,10 +31,27 @@ model PickupRequest {
   area        String
   service     String
   notes       String?
+  source      OrderSource @default(ONLINE)
+  totalAmount Decimal     @default(0) @db.Decimal(10, 2)
+  paidAmount  Decimal     @default(0) @db.Decimal(10, 2)
+  paymentMethod String?
+  items       OrderItem[]
   status      OrderStatus @default(REQUESTED)
   createdAt   DateTime    @default(now())
   updatedAt   DateTime    @updatedAt
 
   @@index([phone])
   @@index([status, createdAt])
+}
+
+model OrderItem {
+  id          String        @id @default(cuid())
+  pickupId    String
+  pickup      PickupRequest @relation(fields: [pickupId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Int           @default(1)
+  unitPrice   Decimal       @db.Decimal(10, 2)
+  createdAt   DateTime      @default(now())
+
+  @@index([pickupId])
 }
