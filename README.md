@@ -1,16 +1,38 @@
 # Dri
 
-A fresh dry-cleaning and laundry service web app built with Next.js, TypeScript and Tailwind CSS.
+Dry-cleaning and laundry service starter built with Next.js App Router, TypeScript, Tailwind CSS, Prisma, and PostgreSQL.
 
-## Getting started
+## Run locally
 
-```bash
-npm install
-npm run dev
-```
+1. Install Node.js 20+.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Create a PostgreSQL database (Neon or local PostgreSQL both work).
+4. Copy `.env.example` to `.env` and set `DATABASE_URL`.
+5. Apply the schema and generate Prisma Client:
+   ```bash
+   npx prisma migrate dev --name init
+   npx prisma generate
+   ```
+6. Start the app:
+   ```bash
+   npm run dev
+   ```
 
 Open http://localhost:3000.
 
-## Current scope
+## Implemented
 
-The first commit establishes the customer-facing landing page and pickup-request interaction. Booking persistence, authentication, payments, and the staff operations dashboard are not wired up yet.
+- Responsive customer-facing service landing page.
+- Pickup request form connected to `POST /api/pickups`.
+- Server-side validation and PostgreSQL persistence for pickup requests.
+- Order reference returned after a successful request.
+- Initial order lifecycle enum in Prisma: requested, confirmed, picked up, processing, ready, out for delivery, delivered, cancelled.
+
+## Not implemented yet
+
+Authentication and authorization, protected staff dashboard, staff/order status workflows, customer order tracking, payments, notifications, production rate limiting, and deployment configuration. Do not expose order-management endpoints until authentication and role checks are in place.
+
+Displayed service prices are illustrative and must be replaced with approved business pricing before launch.
