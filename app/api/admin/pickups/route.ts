@@ -56,7 +56,7 @@ export async function GET() {
     const pickups = await prisma.pickupRequest.findMany({
       orderBy: { createdAt: "desc" },
       take: 200,
-      select: { id: true, orderNumber: true, customerName: true, phone: true, area: true, service: true, notes: true, status: true, createdAt: true },
+      select: { id: true, orderNumber: true, customerName: true, phone: true, area: true, service: true, notes: true, status: true, createdAt: true, source: true, totalAmount: true, paidAmount: true, paymentMethod: true, items: true },
     });
     return NextResponse.json({ pickups });
   } catch (error) {
