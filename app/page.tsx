@@ -13,9 +13,28 @@ export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [sent, setSent] = useState(false);\n  const [saving, setSaving] = useState(false);\n  const [error, setError] = useState("");\n  const [orderNumber, setOrderNumber] = useState("");
 
-  function submitPickup(event: React.FormEvent<HTMLFormElement>) {
+  async function submitPickup(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSent(true);
+    setSaving(true);
+    setError("");
+    const form = event.currentTarget;
+    const values = Object.fromEntries(new FormData(form).entries());
+    try {
+      const response = await fetch("/api/pickups", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to submit pickup request.");
+      setOrderNumber(result.orderNumber);
+      setSent(true);
+      form.reset();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
