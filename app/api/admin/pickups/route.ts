@@ -16,7 +16,7 @@ export async function POST(request: Request) {
   const service = typeof data.service === "string" ? data.service : "";
   const notes = typeof data.notes === "string" ? data.notes.trim() : "";
   if (customerName.length < 2 || customerName.length > 100) return NextResponse.json({ error: "Enter a customer name (2–100 characters)." }, { status: 400 });
-  if (!/^[+0-9()\\s-]{8,20}$/.test(phone)) return NextResponse.json({ error: "Enter a valid phone number." }, { status: 400 });
+  if (!/^[+0-9()\s-]{8,20}$/.test(phone)) return NextResponse.json({ error: "Enter a valid phone number." }, { status: 400 });
   if (area.length < 2 || area.length > 160) return NextResponse.json({ error: "Enter the customer's area." }, { status: 400 });
   if (!allowedServices.has(service)) return NextResponse.json({ error: "Choose a listed service." }, { status: 400 });
   if (notes.length > 1000) return NextResponse.json({ error: "Notes must be 1,000 characters or fewer." }, { status: 400 });
