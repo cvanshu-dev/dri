@@ -24,10 +24,14 @@ export function isValidAdminSession(token: string | undefined) {
   const [payload, signature, extra] = token.split(".");
   if (!payload || !signature || extra !== undefined || !/^\d+$/.test(payload)) return false;
   if (Number(payload) <= Math.floor(Date.now() / 1000)) return false;
-  const expected = sign(payload);
-  const actualBuffer = Buffer.from(signature);
-  const expectedBuffer = Buffer.from(expected);
-  return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
+  try {
+    const expected = sign(payload);
+    const actualBuffer = Buffer.from(signature);
+    const expectedBuffer = Buffer.from(expected);
+    return actualBuffer.length === expectedBuffer.length && timingSafeEqual(actualBuffer, expectedBuffer);
+  } catch {
+    return false;
+  }
 }
 
 export async function hasAdminSession() {
