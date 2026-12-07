@@ -11,7 +11,10 @@ const services = [
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [sent, setSent] = useState(false);\n  const [saving, setSaving] = useState(false);\n  const [error, setError] = useState("");\n  const [orderNumber, setOrderNumber] = useState("");
+  const [sent, setSent] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [orderNumber, setOrderNumber] = useState("");
 
   async function submitPickup(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
