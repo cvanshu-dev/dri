@@ -89,7 +89,9 @@ export default function AdminPage() {
 
   function whatsappLink(order: Pickup, stage: string) {
     const phone = order.phone.replace(/\D/g, "");
-    const normalizedPhone = phone.length === 10 ? `91${phone}` : phone.startsWith("0") ? `91${phone.slice(1)}` : phone;
+    // Always format as India (+91); accept 10-digit, leading-zero, or already-prefixed input.
+    const nationalNumber = phone.startsWith("91") && phone.length === 12 ? phone.slice(2) : phone.startsWith("0") && phone.length === 11 ? phone.slice(1) : phone.slice(-10);
+    const normalizedPhone = `91${nationalNumber}`;
     const items = order.items?.map(item => `• ${item.description} × ${item.quantity}`).join("\n") || order.service;
     const total = Number(order.totalAmount || 0);
     const paid = Number(order.paidAmount || 0);
