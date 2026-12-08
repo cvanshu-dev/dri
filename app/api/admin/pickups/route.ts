@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { hasAdminSession } from "@/lib/admin-auth";
 import { prisma } from "@/lib/prisma";
+import { priceFor } from "@/lib/garment-pricing";
 
 const allowedServices = new Set(["Dry cleaning", "Everyday laundry", "Steam & press", "Not sure yet"]);
 
@@ -26,11 +27,11 @@ export async function POST(request: Request) {
     const row = item as Record<string, unknown>;
     const description = typeof row.description === "string" ? row.description.trim() : "";
     const quantity = Number(row.quantity);
-    const unitPrice = Number(row.unitPrice);
-    if (!description || description.length > 120 || !Number.isInteger(quantity) || quantity < 1 || quantity > 1000 || !Number.isFinite(unitPrice) || unitPrice < 0 || unitPrice > 1000000) return null;
+    const unitPrice = priceFor(description, service);
+    if (!description || description.length > 120 || !Number.isInteger(quantity) || quantity < 1 || quantity > 1000 || unitPrice === null) return null;
     return { description, quantity, unitPrice };
   });
-  if (cleanItems.some(item => item === null)) return NextResponse.json({ error: "Check item descriptions, quantities, and prices." }, { status: 400 });
+  if (cleanItems.some(item => item === null)) return NextResponse.json({ error: "Choose a valid garment and service, and check quantities." }, { status: 400 });
   const totalAmount = cleanItems.reduce((sum, item) => sum + item!.quantity * item!.unitPrice, 0);
   if (paidAmount > totalAmount) return NextResponse.json({ error: "Paid amount cannot exceed the order total." }, { status: 400 });
   if (customerName.length < 2 || customerName.length > 100) return NextResponse.json({ error: "Enter a customer name (2–100 characters)." }, { status: 400 });
