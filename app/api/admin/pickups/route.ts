@@ -42,7 +42,7 @@ export async function POST(request: Request) {
   if (notes.length > 1000) return NextResponse.json({ error: "Notes must be 1,000 characters or fewer." }, { status: 400 });
   try {
     const pickup = await prisma.pickupRequest.create({
-      data: { orderNumber: `DRI-${(await import("node:crypto")).randomBytes(6).toString("hex").toUpperCase()}`, customerName, phone, area, service, notes: notes || null, source, totalAmount, paidAmount, paymentMethod, items: { create: cleanItems.map(item => ({ description: item!.description, quantity: item!.quantity, unitPrice: item!.unitPrice })) } },
+      data: { orderNumber: `DRI-${(await import("node:crypto")).randomBytes(6).toString("hex").toUpperCase()}`, customerName, phone, area, service, notes: notes || null, source, status: source === "WALK_IN" ? "PROCESSING" : "REQUESTED", totalAmount, paidAmount, paymentMethod, items: { create: cleanItems.map(item => ({ description: item!.description, quantity: item!.quantity, unitPrice: item!.unitPrice })) } },
       select: { id: true, orderNumber: true, customerName: true, phone: true, area: true, service: true, notes: true, status: true, createdAt: true, source: true, totalAmount: true, paidAmount: true, paymentMethod: true, items: true },
     });
     return NextResponse.json({ pickup }, { status: 201 });
