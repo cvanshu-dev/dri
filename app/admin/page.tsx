@@ -110,7 +110,8 @@ export default function AdminPage() {
     } catch (err) { setError(err instanceof Error ? err.message : "Status update failed."); }
   }
 
-  function whatsappLink(order: Pickup) {\n    const stage = order.status;
+  function whatsappLink(order: Pickup) {
+    const stage = order.status;
     const phone = order.phone.replace(/\D/g, "");
     // Always format as India (+91); accept 10-digit, leading-zero, or already-prefixed input.
     const nationalNumber = phone.startsWith("91") && phone.length === 12 ? phone.slice(2) : phone.startsWith("0") && phone.length === 11 ? phone.slice(1) : phone.slice(-10);
