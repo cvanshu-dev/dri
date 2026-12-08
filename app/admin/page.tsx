@@ -97,7 +97,7 @@ export default function AdminPage() {
     const paid = Number(order.paidAmount || 0);
     const balance = Math.max(0, total - paid);
     const messages: Record<string, string> = {
-      RECEIVED: `Hello ${order.customerName}, we’ve received your laundry order ${order.orderNumber}.\nItems: ${items}\nService: ${order.service}\nOrder total: ₹${total.toFixed(2)}\nExpected update: we’ll notify you when it’s ready.\nThank you for choosing Dri!`,
+      REQUESTED: `Hello ${order.customerName}, we’ve received your laundry order ${order.orderNumber}.\nItems: ${items}\nService: ${order.service}\nOrder total: ₹${total.toFixed(2)}\nExpected update: we’ll notify you when it’s ready.\nThank you for choosing Dri!`,
       PICKED_UP: `Hello ${order.customerName}, your order ${order.orderNumber} has been picked up. We’ll keep you updated on its progress.\nDri`,
       PROCESSING: `Hello ${order.customerName}, your order ${order.orderNumber} is now being processed.\nDri`,
       READY: `Hello ${order.customerName}, your order ${order.orderNumber} is ready for collection.\nTotal: ₹${total.toFixed(2)} | Paid: ₹${paid.toFixed(2)} | Balance: ₹${balance.toFixed(2)}\nPlease contact us to arrange collection.\nDri`,
