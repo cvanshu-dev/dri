@@ -21,6 +21,7 @@ export async function POST(request: Request) {
   const paymentMethod = typeof data.paymentMethod === "string" && ["CASH", "UPI", "CARD", "BANK_TRANSFER"].includes(data.paymentMethod) ? data.paymentMethod : null;
   const paidAmount = Number(data.paidAmount ?? 0);
   if (!Number.isFinite(paidAmount) || paidAmount < 0) return NextResponse.json({ error: "Enter a valid paid amount." }, { status: 400 });
+  if (items.length < 1) return NextResponse.json({ error: "Add at least one garment to the order." }, { status: 400 });
   if (items.length > 100) return NextResponse.json({ error: "An order can contain at most 100 line items." }, { status: 400 });
   const cleanItems = items.map((item: unknown) => {
     if (!item || typeof item !== "object") return null;
