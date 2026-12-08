@@ -23,9 +23,16 @@ export async function POST(request: Request) {
   const area = typeof data.area === "string" ? data.area.trim() : "";
   const service = typeof data.service === "string" ? data.service : "";
   const notes = typeof data.notes === "string" ? data.notes.trim() : "";
-  const garment = typeof data.garment === "string" ? data.garment.trim() : "";
-  const quantity = Number(data.quantity);
-  const unitPrice = priceFor(garment, service);
+  const items = Array.isArray(data.items) ? data.items : [];
+  const cleanItems = items.map((item: unknown) => {
+    if (!item || typeof item !== "object") return null;
+    const row = item as Record<string, unknown>;
+    const garment = typeof row.garment === "string" ? row.garment.trim() : "";
+    const quantity = Number(row.quantity);
+    const unitPrice = priceFor(garment, service);
+    if (!garment || !Number.isInteger(quantity) || quantity < 1 || quantity > 1000 || unitPrice === null) return null;
+    return { description: garment, quantity, unitPrice };
+  });
 
   if (name.length < 2 || name.length > 100) {
     return NextResponse.json({ error: "Enter a name between 2 and 100 characters." }, { status: 400 });
@@ -36,12 +43,8 @@ export async function POST(request: Request) {
   if (area.length < 2 || area.length > 160) {
     return NextResponse.json({ error: "Enter your pickup area." }, { status: 400 });
   }
-  if (!allowedServices.has(service) || service === "Not sure yet" || unitPrice === null) {
-    return NextResponse.json({ error: "Choose one of the listed services." }, { status: 400 });
-  }
-  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 1000) {
-    return NextResponse.json({ error: "Choose a valid garment quantity." }, { status: 400 });
-  }
+  if (!allowedServices.has(service) || service === "Not sure yet") return NextResponse.json({ error: "Choose one of the listed services." }, { status: 400 });
+  if (!cleanItems.length || cleanItems.length > 100 || cleanItems.some(item => item === null)) return NextResponse.json({ error: "Add valid garments and quantities." }, { status: 400 });
   if (notes.length > 1000) {
     return NextResponse.json({ error: "Notes must be 1,000 characters or fewer." }, { status: 400 });
   }
@@ -55,8 +58,8 @@ export async function POST(request: Request) {
         area,
         service,
         notes: notes || null,
-        totalAmount: quantity * unitPrice,
-        items: { create: [{ description: garment, quantity, unitPrice }] },
+        totalAmount: cleanItems.reduce((sum, item) => sum + item!.quantity * item!.unitPrice, 0),
+        items: { create: cleanItems.map(item => ({ description: item!.description, quantity: item!.quantity, unitPrice: item!.unitPrice })) },
       },
       select: { orderNumber: true },
     });
