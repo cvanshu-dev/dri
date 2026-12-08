@@ -4,7 +4,10 @@ import { FormEvent, useCallback, useEffect, useState } from "react";
 import { garmentCatalog, priceFor } from "@/lib/garment-pricing";
 
 type Pickup = { id: string; orderNumber: string; customerName: string; phone: string; area: string; service: string; notes: string | null; status: string; createdAt: string; source?: string; totalAmount?: string | number; paidAmount?: string | number; paymentMethod?: string | null; items?: { id: string; description: string; quantity: number; unitPrice: string | number }[] };
-const onlineStatuses = ["REQUESTED", "CONFIRMED", "PICKED_UP", "PROCESSING", "READY", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"];\nconst walkInStatuses = ["PROCESSING", "READY", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"];\nconst statuses = onlineStatuses;\nconst statusesForOrder = (order: Pickup) => order.source === "WALK_IN" ? walkInStatuses : onlineStatuses;
+const onlineStatuses = ["REQUESTED", "CONFIRMED", "PICKED_UP", "PROCESSING", "READY", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"];
+const walkInStatuses = ["PROCESSING", "READY", "OUT_FOR_DELIVERY", "DELIVERED", "CANCELLED"];
+const statuses = onlineStatuses;
+const statusesForOrder = (order: Pickup) => order.source === "WALK_IN" ? walkInStatuses : onlineStatuses;
 const statusLabels: Record<string, string> = { REQUESTED: "Requested", CONFIRMED: "Confirmed", PICKED_UP: "Picked up", PROCESSING: "Processing", READY: "Ready", OUT_FOR_DELIVERY: "Out for delivery", DELIVERED: "Delivered", CANCELLED: "Cancelled" };
 
 export default function AdminPage() {
